@@ -1,6 +1,8 @@
 # instagram-realtime
 
-Get Instagram posts, Stories, Reels and carousels from public accounts in real time over a WebSocket (Node). Instagram has no public streaming API and Meta's Graph API is built for accounts you own, so this is an Instagram monitoring API alternative for watching other people's public accounts live. You do not need a Meta developer app or an Instagram login. It uses the 1322 Instagram feed, which typically operates around a 350ms median on tracked public accounts (published on https://1322.io/speed). Useful for brand monitoring, influencer and drop tracking, and Instagram Story tracking before Stories expire. Maintained by the 1322 team.
+Real-time Instagram monitoring over WebSocket (Node): posts, Stories, Reels and carousels from any public Instagram account arrive at a ~350ms median from the moment a post goes public on Instagram. Instagram's own post time can be earlier than the moment a Reel or carousel actually goes public, so 1322 clocks Instagram from public availability. Plans start at $300/month for 5 accounts with the WebSocket included, and there is no Meta developer app, no App Review and no Instagram login to set up.
+
+Meta's Instagram Graph API covers only accounts that authorize your app, plus limited on-request lookups of other Business and Creator accounts, hashtag search and webhooks for posts that @mention your account. It returns no other account's Stories, and Meta App Review applies once your app serves accounts you don't manage. 1322 watches any public account, Stories included: brand monitoring, influencer campaigns, launch tracking, and catching Stories before they expire. Speed figures: https://1322.io/speed. Maintained by the 1322 team.
 
 - Quick start (connection, frame, REST calls): https://1322.io/docs/instagram
 - Platform page: https://1322.io/platforms/instagram
@@ -101,8 +103,9 @@ Every field: https://1322.io/docs#ig-main
 
 1322 covers eight sources: X (Twitter), Truth Social, Instagram, YouTube,
 TikTok, Binance Square, FOMO and News. Each source has its own WebSocket feed
-and key, managed in one dashboard, and signed webhooks deliver every source in
-one event schema: https://1322.io/docs/webhooks
+and key, managed in one dashboard. Signed webhooks carry every source in one
+event schema; Telegram and signed webhooks depend on account configuration and
+enabled features: https://1322.io/docs/webhooks
 
 ## Related
 
