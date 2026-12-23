@@ -1,13 +1,25 @@
 // Real-time Instagram monitor over WebSocket (Node 18+).
 // Prints posts, Reels, carousels and Stories from the public accounts on your
-// 1322 tracked list. One API key covers REST and the WebSocket: copy it from
-// the API access page in your dashboard. See README for setup.
+// 1322 tracked list. See README for setup.
+//
+//   IG_WS_URL and IG_WS_KEY   ws_url and ws_key from GET https://1322.io/v1/dashboard
+//   or only IG_WS_URL, with the complete URL from Copy URL on the Workspace
+//   page of your dashboard (it already has the key in it).
+//
+// The WebSocket takes ws_key. The API key is for REST and is refused here.
 import WebSocket from "ws";
 import { pathToFileURL } from "node:url";
 
-const WS_URL = "wss://1322.io/IG"; // authenticate with ?key=<api_key>
 const seen = new Set(); // post keys already printed, oldest first
 const SEEN_MAX = 10000;
+
+// The final WebSocket URL: ws_url plus ?key=<ws_key>, or null if a value is missing.
+export function wsUrl(env = process.env) {
+  const base = env.IG_WS_URL || "";
+  if (/[?&]key=./.test(base)) return base; // a Copy URL value already has the key
+  if (!base || !env.IG_WS_KEY) return null;
+  return `${base}?key=${encodeURIComponent(env.IG_WS_KEY)}`;
+}
 
 // One line for an InstagramPost, or null for messages this example ignores.
 // There is no type field: post_type is "post", "reel", "story" or "carousel".
@@ -55,10 +67,10 @@ function connect(url) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { API_KEY } = process.env;
-  if (!API_KEY) {
-    console.error("set API_KEY (see README)");
+  const url = wsUrl();
+  if (!url) {
+    console.error("set IG_WS_URL and IG_WS_KEY (see README)");
     process.exit(1);
   }
-  connect(`${WS_URL}?key=${encodeURIComponent(API_KEY)}`);
+  connect(url);
 }

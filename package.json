@@ -4,6 +4,7 @@
   "description": "Real-time Instagram posts/stories/reels over WebSocket",
   "main": "index.js",
   "type": "module",
+  "scripts": { "start": "node index.js", "test": "node --test" },
   "license": "MIT",
   "dependencies": { "ws": "^8.18.0" }
 }

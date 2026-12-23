@@ -13,24 +13,39 @@ Meta's Instagram Graph API covers only accounts that authorize your app, plus li
 1. Instagram plans start at $300/month for 5 accounts (Lite), with the
    WebSocket included: https://1322.io/pricing. A one-day evaluation is
    available on request, reviewed by the team, no card: https://1322.io/trial
-2. One API key covers REST and the WebSocket. Copy it from the API access page
-   in your dashboard. The client connects to `wss://1322.io/IG?key={api_key}`.
+2. Get your WebSocket URL and WS key. The WebSocket uses its own key, `ws_key`;
+   the API key is for REST and is refused there. `GET /v1/dashboard` returns
+   both as `ws_url` and `ws_key`, and the API key for the call is on the API
+   access page in your dashboard:
+
+```bash
+curl https://1322.io/v1/dashboard -H "X-API-Key: $IG_API_KEY"
+```
+
+   The client connects to `{ws_url}?key={ws_key}`. Copy URL on the Workspace
+   page of your dashboard gives that complete URL.
 3. Add the accounts you want to follow. The stream starts from the moment an
    account is tracked:
 
 ```bash
 curl -X POST https://1322.io/v1/track \
-  -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
+  -H "X-API-Key: $IG_API_KEY" -H "Content-Type: application/json" \
   -d '{"username": "examplebrand"}'
 ```
 
-Run the client on your own server, not in browser code: your key is private.
+Run the client on your own server, not in browser code: your keys are private.
 
 ## run
 
 ```bash
 npm install
-API_KEY=your_api_key node index.js
+IG_WS_URL=your_ws_url IG_WS_KEY=your_ws_key node index.js
+```
+
+Or put the complete Copy URL value in `IG_WS_URL` and leave out `IG_WS_KEY`:
+
+```bash
+IG_WS_URL='your_ws_url?key=your_ws_key' node index.js
 ```
 
 Output:
@@ -43,6 +58,8 @@ connected to instagram feed
 There is no backfill, and events are not queued while you are disconnected, so
 the client reconnects straight away with a capped backoff (1 s, doubling up to
 30 s, reset after each successful connect). Node 18+.
+
+`npm test` checks the final WebSocket URL and the frame handling offline.
 
 ## events
 
